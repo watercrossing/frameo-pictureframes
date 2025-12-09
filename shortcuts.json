@@ -1,0 +1,63 @@
+{
+  "categories": [
+    {
+      "id": "de883437-ca92-4995-a7fe-8758368c24ba",
+      "name": "Shortcuts",
+      "shortcuts": [
+        {
+          "bodyContent": "",
+          "codeOnPrepare": "logEvent(\u0027Receiver got \u0027 + selectedFiles.length + \u0027 files\u0027);\n\nfor (let i \u003d 0; i \u003c selectedFiles.length; i++) {\n    logEvent(\u0027Executing uploader File \u0027 + (i) + \u0027/\u0027 + selectedFiles.length + \u0027: \u0027 + selectedFiles[i].id);\n    executeShortcut(\"dc2f5095-95d5-4560-9da5-523fbfab6166\", {\n        \u0027$files\u0027: selectedFiles[i].id\n    });\n}\nabort();",
+          "iconName": "flat_color_play",
+          "id": "d3204239-2939-4671-8ee3-5da4fcb7ccd0",
+          "method": "PUT",
+          "name": "Upload to frame",
+          "parameters": [
+            {
+              "fileUploadOptions": {
+                "fileUploadType": "file_picker_multi"
+              },
+              "key": "files",
+              "type": "file"
+            }
+          ],
+          "requestBodyType": "form_data",
+          "responseHandling": {
+            "actions": [
+              "rerun",
+              "share",
+              "save"
+            ]
+          },
+          "url": "https://does-not-matter"
+        },
+        {
+          "bodyContent": "",
+          "codeOnPrepare": "logEvent(\u0027Uploader got \u0027 + selectedFiles[0].id);\nsetVariable(\u0027filename\u0027, selectedFiles[0].name);\nwait(500);",
+          "excludeFromFileSharing": true,
+          "fileUploadOptions": {
+            "fileUploadType": "file_picker"
+          },
+          "iconName": "flat_color_plugin",
+          "id": "dc2f5095-95d5-4560-9da5-523fbfab6166",
+          "launcherShortcut": false,
+          "method": "PUT",
+          "name": "uploader",
+          "requestBodyType": "file",
+          "responseHandling": {
+            "actions": [
+              "rerun",
+              "share",
+              "save"
+            ],
+            "successOutput": "none"
+          },
+          "url": "https://HOST/nextcloud/public.php/dav/files/SHAREIDENTIFIER/{{filename}}"
+        }
+      ]
+    }
+  ],
+  "compatibilityVersion": 90,
+  "createdAt": "2025-11-28T09:00:15.508584Z",
+  "originDeviceId": "J6R2140MRN",
+  "version": 91
+}
