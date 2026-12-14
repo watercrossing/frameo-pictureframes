@@ -6,6 +6,25 @@ Disable the left drawer in a slideshow app to prevent users from accessing Andro
 ## Solution
 Lock the left drawer (Android settings/app launcher) while keeping the right drawer (media controls) functional.
 
+## Since 4.13: scripted, in a container (December 2026)
+
+```bash
+slideshow-mod/build.sh slideshow-android-4.13.2.apk slideshow-android-4.13.2-frameo.apk
+```
+
+[`slideshow-mod/build.sh`](slideshow-mod/build.sh) decompiles with apktool, runs [`patch_slideshow.py`](slideshow-mod/patch_slideshow.py), rebuilds, zipaligns and signs.
+All the Java tooling (apktool 3.x, uber-apk-signer) runs in a throwaway `eclipse-temurin:21-jre` container with no network, so the host needs only Docker and Python; the jars go in `.local/tools/` (or point `TOOLS` elsewhere).
+It signs with a keystore it creates on first use (default `~/.config/frameo/slideshow.jks`) — **keep it**, or the next update can't be installed over this one without losing Slideshow's configuration.
+
+What changed in 4.13, and what the patch does about it:
+
+- The app is now **obfuscated**: `DisplayHelperImpl`'s drawer field is just `d`, so the old hand edit below no longer applies as written. `initializeViews()`, `toggleLeftDrawer()` and `DrawerLayout.setDrawerLockMode(II)V` kept their names, and the patch hooks those.
+- Locking the drawer only stops **swipes**. A **long press** on the screen (`TouchListener.onLongClick`), the menu/enter keys and the API all call `toggleLeftDrawer()`, which opens it regardless of the lock. The patch makes that method return at once.
+- The lock call uses two **fresh registers** (`.locals` + 2) rather than reusing ones that may be live.
+- After installing, Slideshow's home activity is disabled until enabled: `pm enable sk.mimac.slideshow/.LauncherActivity`, then `cmd role add-role-holder android.app.role.HOME sk.mimac.slideshow 0`.
+
+The manual walkthrough below is how it was done for 4.11.
+
 ## Tools Used
 - **jadx-gui**: Decompile APK to readable Java code for analysis
 - **apktool**: Decompile to smali bytecode for editing

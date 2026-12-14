@@ -2,14 +2,10 @@
 # Magisk boot script for screen power management with manual (physical button) override support
 # Place in /data/adb/service.d/screen_manager.sh
 
-# Wait for accurate time (year > 2000)
-while true; do
-    YEAR=$(date +%Y)
-    if [ "$YEAR" -gt 2000 ]; then
-        break
-    fi
-    sleep 60
-done
+# Wait for network time. There is no RTC: every boot starts at the firmware build date, so "year > 2000"
+# is true at once; wait until the clock is at least a day past the build date instead.
+BUILD=$(getprop ro.build.date.utc)
+until [ "$(date +%s)" -gt $((BUILD + 86400)) ]; do sleep 10; done
 
 LAST_PERIOD=""
 
